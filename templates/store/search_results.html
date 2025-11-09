@@ -1,0 +1,112 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Search Results{% if query %} - {{ query }}{% endif %} - Fresh Grocery{% endblock %}
+
+{% block extra_css %}
+<style>
+    .product-card {
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        border: none;
+        overflow: hidden;
+        position: relative;
+    }
+    
+    .product-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+    }
+    
+    .product-image {
+        height: 250px;
+        object-fit: cover;
+    }
+    
+    .old-price {
+        text-decoration: line-through;
+        color: #6c757d;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h2 class="fw-bold">
+                {% if query %}
+                    Search Results for "{{ query }}"
+                {% else %}
+                    Search Products
+                {% endif %}
+            </h2>
+        </div>
+    </div>
+    
+    {% if products %}
+    <div class="row mb-4">
+        <div class="col-12">
+            <p class="text-muted">Found {{ products.count }} product(s)</p>
+        </div>
+    </div>
+    
+    <div class="row g-4">
+        {% for product in products %}
+        <div class="col-lg-3 col-md-4 col-sm-6">
+            <div class="card product-card h-100">
+                {% if product.has_active_offer %}
+                <span class="badge bg-danger position-absolute top-0 end-0 m-2">Special Offer</span>
+                {% elif product.is_organic %}
+                <span class="badge bg-success position-absolute top-0 end-0 m-2">Organic</span>
+                {% endif %}
+                
+                {% if product.image %}
+                <img src="{{ product.image.url }}" class="card-img-top product-image" alt="{{ product.name }}">
+                {% else %}
+                <img src="https://via.placeholder.com/300x250?text={{ product.name }}" class="card-img-top product-image" alt="{{ product.name }}">
+                {% endif %}
+                
+                <div class="card-body">
+                    <h6 class="card-title fw-bold">{{ product.name }}</h6>
+                    <p class="text-muted small mb-2">{{ product.category.name }}</p>
+                    
+                    <div class="d-flex align-items-center mb-2">
+                        {% if product.has_active_offer %}
+                        <span class="fw-bold text-success fs-5 me-2">₹{{ product.current_price }}</span>
+                        <span class="old-price small">₹{{ product.price }}</span>
+                        {% else %}
+                        <span class="fw-bold text-success fs-5">₹{{ product.price }}</span>
+                        {% endif %}
+                    </div>
+                    
+                    <p class="text-muted small mb-3">{{ product.unit }}</p>
+                    
+                    <a href="{% url 'store:product_detail' product.slug %}" class="btn btn-success w-100 btn-sm">
+                        <i class="fas fa-shopping-cart me-2"></i>View Product
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="row">
+        <div class="col-12 text-center py-5">
+            <i class="fas fa-search fa-5x text-muted mb-4"></i>
+            <h3 class="fw-bold mb-3">No products found</h3>
+            <p class="text-muted mb-4">
+                {% if query %}
+                    We couldn't find any products matching "{{ query }}". Try searching with different keywords.
+                {% else %}
+                    Start searching for products above.
+                {% endif %}
+            </p>
+            <a href="{% url 'store:home' %}" class="btn btn-success btn-lg">
+                <i class="fas fa-home me-2"></i>Back to Home
+            </a>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+

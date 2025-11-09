@@ -1,0 +1,132 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ category.name }} - Fresh Grocery{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'store:home' %}">Home</a></li>
+            <li class="breadcrumb-item active">{{ category.name }}</li>
+        </ol>
+    </nav>
+    
+    <div class="row mb-4">
+        <div class="col-12">
+            <h2 class="fw-bold">{{ category.name }}</h2>
+            {% if category.description %}
+            <p class="text-muted">{{ category.description }}</p>
+            {% endif %}
+        </div>
+    </div>
+    
+    {% if featured_products %}
+    <div class="row mb-5">
+        <div class="col-12">
+            <h4 class="fw-bold mb-3"><i class="fas fa-star text-warning me-2"></i>Featured Deals</h4>
+            <div class="row g-4">
+                {% for product in featured_products %}
+                <div class="col-md-3">
+                    <div class="card product-card h-100">
+                        {% if product.has_active_offer %}
+                        <span class="badge bg-danger">Special Offer</span>
+                        {% endif %}
+                        {% if product.image %}
+                        <img src="{{ product.image.url }}" class="card-img-top" style="height: 200px; object-fit: cover;" alt="{{ product.name }}">
+                        {% else %}
+                        <img src="{% static 'images/' %}{{ product.slug }}.jpg" class="card-img-top product-static-img" style="height: 200px; object-fit: cover;" alt="{{ product.name }}" data-slug="{{ product.slug }}" data-static-url="{% static 'images/' %}">
+                        {% endif %}
+                        <div class="card-body">
+                            <h6 class="card-title">{{ product.name }}</h6>
+                            <div class="mb-2">
+                                {% if product.has_active_offer %}
+                                <span class="fw-bold text-success">₹{{ product.current_price }}</span>
+                                <span class="old-price small">₹{{ product.price }}</span>
+                                {% else %}
+                                <span class="fw-bold text-success">₹{{ product.price }}</span>
+                                {% endif %}
+                            </div>
+                            <a href="{% url 'store:product_detail' product.slug %}" class="btn btn-success btn-sm w-100">View Product</a>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    {% endif %}
+    
+    <div class="row">
+        <div class="col-12">
+            <h4 class="fw-bold mb-3">All Products</h4>
+            <div class="row g-4">
+                {% for product in products %}
+                {% if product.is_active %}
+                <div class="col-md-3">
+                    <div class="card product-card h-100">
+                        {% if product.has_active_offer %}
+                        <span class="badge bg-danger">Special Offer</span>
+                        {% elif product.is_organic %}
+                        <span class="badge bg-success">Organic</span>
+                        {% endif %}
+                        {% if product.image %}
+                        <img src="{{ product.image.url }}" class="card-img-top" style="height: 200px; object-fit: cover;" alt="{{ product.name }}">
+                        {% else %}
+                        <img src="{% static 'images/' %}{{ product.slug }}.jpg" class="card-img-top product-static-img" style="height: 200px; object-fit: cover;" alt="{{ product.name }}" data-slug="{{ product.slug }}" data-static-url="{% static 'images/' %}">
+                        {% endif %}
+                        <div class="card-body">
+                            <h6 class="card-title">{{ product.name }}</h6>
+                            {% if product.brand %}
+                            <p class="text-muted small">{{ product.brand.name }}</p>
+                            {% endif %}
+                            <div class="mb-2">
+                                {% if product.has_active_offer %}
+                                <span class="fw-bold text-success">₹{{ product.current_price }}</span>
+                                <span class="old-price small">₹{{ product.price }}</span>
+                                {% else %}
+                                <span class="fw-bold text-success">₹{{ product.price }}</span>
+                                {% endif %}
+                            </div>
+                            <p class="text-muted small">{{ product.unit }}</p>
+                            <a href="{% url 'store:product_detail' product.slug %}" class="btn btn-success btn-sm w-100">View Product</a>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+                {% empty %}
+                <div class="col-12">
+                    <p class="text-center text-muted">No products available in this category.</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Handle fallback for static product images
+document.addEventListener('DOMContentLoaded', function() {
+    const productImages = document.querySelectorAll('.product-static-img');
+    const defaultImage = "{% static 'images/default-product.jpg' %}";
+    const formats = ['jpg', 'png', 'jpeg', 'webp'];
+    
+    productImages.forEach(function(img) {
+        const slug = img.dataset.slug;
+        const baseUrl = img.dataset.staticUrl;
+        let formatIndex = 0;
+        
+        img.onerror = function() {
+            if (formatIndex < formats.length) {
+                this.src = baseUrl + slug + '.' + formats[formatIndex];
+                formatIndex++;
+            } else {
+                this.src = defaultImage;
+                this.onerror = null; // Prevent infinite loop
+            }
+        };
+    });
+});
+</script>
+{% endblock %}
+

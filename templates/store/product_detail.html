@@ -1,0 +1,221 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ product.name }} - Fresh Grocery{% endblock %}
+
+{% block extra_css %}
+<style>
+    .product-image-container {
+        border-radius: 10px;
+        overflow: hidden;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    }
+    
+    .product-image {
+        width: 100%;
+        height: 500px;
+        object-fit: cover;
+    }
+    
+    .old-price {
+        text-decoration: line-through;
+        color: #6c757d;
+        font-size: 1.2rem;
+    }
+    
+    .current-price {
+        font-size: 2rem;
+        font-weight: bold;
+    }
+    
+    .savings-badge {
+        background: linear-gradient(45deg, #ff6b6b, #ee5a6f);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'store:home' %}">Home</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'store:category_products' product.category.slug %}">{{ product.category.name }}</a></li>
+            <li class="breadcrumb-item active">{{ product.name }}</li>
+        </ol>
+    </nav>
+    
+    <div class="row g-4">
+        <!-- Product Image -->
+        <div class="col-md-6">
+            <div class="product-image-container">
+                {% if product.image %}
+                <img src="{{ product.image.url }}" class="product-image" alt="{{ product.name }}">
+                {% else %}
+                <img src="{% static 'images/' %}{{ product.slug }}.jpg" class="product-image product-static-img" alt="{{ product.name }}" data-slug="{{ product.slug }}" data-static-url="{% static 'images/' %}">
+                {% endif %}
+            </div>
+        </div>
+        
+        <!-- Product Details -->
+        <div class="col-md-6">
+            <div class="mb-3">
+                {% if product.is_organic %}
+                <span class="badge bg-success mb-2">Organic</span>
+                {% endif %}
+                {% if product.has_active_offer %}
+                <span class="badge bg-danger mb-2">Special Offer</span>
+                {% endif %}
+            </div>
+            
+            <h1 class="display-5 fw-bold mb-3">{{ product.name }}</h1>
+            
+            <div class="mb-3">
+                <span class="text-muted">Category:</span>
+                <a href="{% url 'store:category_products' product.category.slug %}" class="text-decoration-none ms-2">
+                    {{ product.category.name }}
+                </a>
+            </div>
+            
+            {% if product.brand %}
+            <div class="mb-3">
+                <span class="text-muted">Brand:</span>
+                <strong class="ms-2">{{ product.brand.name }}</strong>
+            </div>
+            {% endif %}
+            
+            <hr class="my-4">
+            
+            <div class="mb-4">
+                {% if product.has_active_offer %}
+                <div class="d-flex align-items-center mb-2">
+                    <span class="current-price text-success">₹{{ product.current_price }}</span>
+                    <span class="old-price ms-3">₹{{ product.price }}</span>
+                    <span class="badge savings-badge text-white ms-2">
+                        Save ₹{{ product.saving_amount|floatformat:2 }}
+                    </span>
+                </div>
+                {% else %}
+                <span class="current-price text-success">₹{{ product.price }}</span>
+                {% endif %}
+                <p class="text-muted mb-0">per {{ product.unit }}</p>
+            </div>
+            
+            <div class="mb-4">
+                {% if product.stock_quantity > 0 %}
+                <span class="badge bg-success mb-3">In Stock</span>
+                {% else %}
+                <span class="badge bg-danger mb-3">Out of Stock</span>
+                {% endif %}
+            </div>
+            
+            <form method="POST" action="{% url 'store:add_to_cart' product.id %}" class="mb-4">
+                {% csrf_token %}
+                <div class="row">
+                    <div class="col-auto">
+                        <label class="form-label">Quantity</label>
+                        <input type="number" class="form-control" name="quantity" value="1" min="1" max="{{ product.stock_quantity }}" style="width: 100px;">
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-success btn-lg mt-3" {% if product.stock_quantity == 0 %}disabled{% endif %}>
+                    <i class="fas fa-shopping-cart me-2"></i>Add to Cart
+                </button>
+            </form>
+            
+            <!-- Active Offers -->
+            {% if active_offers %}
+            <div class="alert alert-success">
+                <h6 class="fw-bold mb-2"><i class="fas fa-tags me-2"></i>Active Offers:</h6>
+                <ul class="mb-0">
+                    {% for offer in active_offers %}
+                    <li>
+                        <strong>{{ offer.name }}:</strong> 
+                        {% if offer.discount_type == 'percentage' %}
+                        {{ offer.discount_percentage }}% OFF
+                        {% else %}
+                        ₹{{ offer.discount_amount }} OFF
+                        {% endif %}
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+    
+    <!-- Product Description -->
+    <div class="row mt-5">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">Product Description</h5>
+                </div>
+                <div class="card-body">
+                    <p>{{ product.description|linebreaks }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Related Products -->
+    {% if related_products %}
+    <div class="row mt-5">
+        <div class="col-12">
+            <h3 class="fw-bold mb-4">You may also like</h3>
+            <div class="row g-4">
+                {% for related_product in related_products %}
+                <div class="col-md-3">
+                    <div class="card product-card h-100">
+                        {% if related_product.image %}
+                        <img src="{{ related_product.image.url }}" class="card-img-top" alt="{{ related_product.name }}" style="height: 200px; object-fit: cover;">
+                        {% else %}
+                        <img src="{% static 'images/' %}{{ related_product.slug }}.jpg" class="card-img-top product-static-img" alt="{{ related_product.name }}" style="height: 200px; object-fit: cover;" data-slug="{{ related_product.slug }}" data-static-url="{% static 'images/' %}">
+                        {% endif %}
+                        <div class="card-body">
+                            <h6 class="card-title">{{ related_product.name }}</h6>
+                            <div class="mb-2">
+                                {% if related_product.has_active_offer %}
+                                <span class="fw-bold text-success">₹{{ related_product.current_price }}</span>
+                                <span class="old-price small ms-2">₹{{ related_product.price }}</span>
+                                {% else %}
+                                <span class="fw-bold text-success">₹{{ related_product.price }}</span>
+                                {% endif %}
+                            </div>
+                            <a href="{% url 'store:product_detail' related_product.slug %}" class="btn btn-success btn-sm w-100">
+                                View Product
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<script>
+// Handle fallback for static product images
+document.addEventListener('DOMContentLoaded', function() {
+    const productImages = document.querySelectorAll('.product-static-img');
+    const defaultImage = "{% static 'images/default-product.jpg' %}";
+    const formats = ['jpg', 'png', 'jpeg', 'webp'];
+    
+    productImages.forEach(function(img) {
+        const slug = img.dataset.slug;
+        const baseUrl = img.dataset.staticUrl;
+        let formatIndex = 0;
+        
+        img.onerror = function() {
+            if (formatIndex < formats.length) {
+                this.src = baseUrl + slug + '.' + formats[formatIndex];
+                formatIndex++;
+            } else {
+                this.src = defaultImage;
+                this.onerror = null; // Prevent infinite loop
+            }
+        };
+    });
+});
+</script>
+{% endblock %}
+
