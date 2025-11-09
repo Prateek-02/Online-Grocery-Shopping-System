@@ -4,6 +4,20 @@
 {% block title %}{{ category.name }} - Fresh Grocery{% endblock %}
 
 {% block content %}
+{% if user.is_staff %}
+<div class="container my-5">
+    <div class="alert alert-warning text-center">
+        <h4 class="fw-bold mb-3"><i class="fas fa-user-shield me-2"></i>Admin Access</h4>
+        <p class="mb-3">You are viewing this page as an administrator. To manage products and categories, please use the admin panel.</p>
+        <a href="/admin/store/category/{{ category.id }}/change/" class="btn btn-warning me-2">
+            <i class="fas fa-edit me-2"></i>Edit Category in Admin Panel
+        </a>
+        <a href="/admin/" class="btn btn-primary">
+            <i class="fas fa-cog me-2"></i>Go to Admin Panel
+        </a>
+    </div>
+</div>
+{% else %}
 <div class="container my-5">
     <nav aria-label="breadcrumb">
         <ol class="breadcrumb">
@@ -103,6 +117,7 @@
         </div>
     </div>
 </div>
+{% endif %}
 
 <script>
 // Handle fallback for static product images

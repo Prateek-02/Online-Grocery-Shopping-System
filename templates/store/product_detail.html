@@ -108,6 +108,15 @@
                 {% endif %}
             </div>
             
+            {% if user.is_staff %}
+            <!-- Admin View - Show Edit Link Instead -->
+            <div class="mb-4">
+                <a href="/admin/store/product/{{ product.id }}/change/" class="btn btn-warning btn-lg">
+                    <i class="fas fa-edit me-2"></i>Edit Product in Admin Panel
+                </a>
+            </div>
+            {% else %}
+            <!-- Regular User View - Show Add to Cart -->
             <form method="POST" action="{% url 'store:add_to_cart' product.id %}" class="mb-4">
                 {% csrf_token %}
                 <div class="row">
@@ -120,6 +129,7 @@
                     <i class="fas fa-shopping-cart me-2"></i>Add to Cart
                 </button>
             </form>
+            {% endif %}
             
             <!-- Active Offers -->
             {% if active_offers %}

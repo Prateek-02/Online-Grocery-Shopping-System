@@ -4,6 +4,20 @@
 {% block title %}My Orders - Fresh Grocery{% endblock %}
 
 {% block content %}
+{% if user.is_staff %}
+<div class="container my-5">
+    <div class="alert alert-warning text-center">
+        <h4 class="fw-bold mb-3"><i class="fas fa-user-shield me-2"></i>Admin Access</h4>
+        <p class="mb-3">You are viewing this page as an administrator. To manage all orders, please use the admin panel.</p>
+        <a href="/admin/store/order/" class="btn btn-warning me-2">
+            <i class="fas fa-shopping-bag me-2"></i>Manage All Orders
+        </a>
+        <a href="/admin/" class="btn btn-primary">
+            <i class="fas fa-cog me-2"></i>Go to Admin Panel
+        </a>
+    </div>
+</div>
+{% else %}
 <div class="container my-5">
     <div class="row mb-4">
         <div class="col-12">
@@ -78,5 +92,6 @@
     </div>
     {% endif %}
 </div>
+{% endif %}
 {% endblock %}
 
